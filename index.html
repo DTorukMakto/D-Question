@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Surprise!</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .active { display: flex; }
+
+        h1 { color: #d32f2f; margin: 10px; font-size: 2rem; }
+        p { font-size: 1.2rem; margin: 5px 0 20px 0; }
+        img { width: 280px; border-radius: 15px; margin-bottom: 20px; }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .yes-btn { background-color: #4caf50; color: white; }
+        .blue-btn { background-color: #2196F3; color: white; }
+        .dark-btn { background-color: #333; color: white; }
+        
+        .no-btn { 
+            background-color: #f44336; 
+            color: white; 
+            position: relative;
+        }
+
+        #popup, #quizPopup {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .gift-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .gift-box {
+            border: 2px solid #ff4d6d;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="step0" class="screen active">
+        <h1>Are you ready?</h1>
+        <img src="https://i.postimg.cc/7LZ2sJVS/1102ce9c47bbceb894c55bdef5480007.jpg">
+        <div class="container">
+            <button class="yes-btn" onclick="next('stepQuiz')">Yes</button>
+            <button class="blue-btn" onclick="next('stepQuiz')">Yeah</button>
+        </div>
+    </div>
+
+    <div id="stepQuiz" class="screen">
+        <h1>How many days are there in a week?</h1>
+        <img src="https://i.postimg.cc/FzPt2PJp/62b5b3bf83697232d58900d6dbc386e9.gif">
+        <div class="container" id="quizArea">
+            <div id="quizPopup">Wrong answer 😂</div>
+            <button class="yes-btn" onclick="showQuizError()">7 days</button>
+            <button class="blue-btn" onclick="next('stepBridge')">8 days</button>
+        </div>
+    </div>
+
+    <div id="stepBridge" class="screen">
+        <h1>Ready for the next question?</h1>
+        <img src="https://i.postimg.cc/7LZ2sJVS/1102ce9c47bbceb894c55bdef5480007.jpg">
+        <div class="container">
+            <button class="yes-btn" onclick="next('stepVal')">Yes</button>
+            <button class="blue-btn" onclick="next('stepVal')">Yeah</button>
+        </div>
+    </div>
+
+    <div id="stepVal" class="screen">
+        <h1>Will you be my Valentine?</h1>
+        <img src="https://i.postimg.cc/P5T3mbpw/meu.gif">
+        <div class="container" id="moveArea">
+            <div id="popup"></div>
+            <button class="yes-btn" onclick="next('stepCharm')">YES</button>
+            <button id="noBtn" class="no-btn" onmouseover="moveNo()">No</button>
+        </div>
+    </div>
+
+    <div id="stepGun" class="screen">
+        <h1>I suggest you change your mind 🗣️</h1>
+        <img src="https://i.postimg.cc/PrNjnjrv/Walter-holding-gun-meme-4.jpg">
+        <div class="container">
+            <button class="dark-btn" onclick="next('stepVal')">shit my bad 🙂</button>
+        </div>
+    </div>
+
+    <div id="stepCharm" class="screen">
+        <h1>I knew it!</h1>
+        <p>I guess I'm kinda charming 👀😂</p>
+        <img src="https://i.postimg.cc/tC9WZcx3/evil-laugh-muahaha.gif">
+        <button class="blue-btn" onclick="next('stepGift')">Continue</button>
+    </div>
+
+    <div id="stepGift" class="screen">
+        <h1>Tho what do you want for Valentine's?</h1>
+        <img src="https://i.postimg.cc/mg4yTDbQ/982d4b383ed2cd2a6a965f3c00e95f90.jpg">
+        <div class="gift-grid">
+            <div class="gift-box" onclick="send('Flowers')">🌸 Flowers</div>
+            <div class="gift-box" onclick="send('Chocolates')">🍫 Chocolates</div>
+            <div class="gift-box" onclick="send('Going out with me')">😎 Going out with me</div>
+            <div class="gift-box" onclick="send('Teddy')">🧸 Teddy Bear</div>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const msgs = ["wrong choice hahaha", "are you sure?", "come on!", "i dont take no for an answer 😂"];
+
+        function next(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'stepVal') count = 0; 
+        }
+
+        function showQuizError() {
+            const qpop = document.getElementById('quizPopup');
+            qpop.style.display = "block";
+            qpop.style.left = "50%";
+            qpop.style.top = "20%";
+            qpop.style.transform = "translateX(-50%)";
+            setTimeout(() => { qpop.style.display = "none"; }, 2000);
+        }
+
+        function moveNo() {
+            count++;
+            if (count >= 5) {
+                next('stepGun');
+                return;
+            }
+
+            const btn = document.getElementById('noBtn');
+            const pop = document.getElementById('popup');
+            const area = document.getElementById('moveArea');
+
+            pop.innerText = msgs[count % msgs.length];
+            pop.style.display = "block";
+
+            const maxX = area.clientWidth - btn.clientWidth;
+            const maxY = area.clientHeight - btn.clientHeight;
+
+            let newX, newY;
+            do {
+                newX = Math.random() * maxX;
+                newY = Math.random() * maxY;
+            } while (Math.abs(newX - (area.clientWidth / 2)) < 120);
+
+            btn.style.position = "absolute";
+            btn.style.left = newX + "px";
+            btn.style.top = newY + "px";
+            
+            pop.style.left = newX + "px";
+            pop.style.top = (newY - 45) + "px";
+        }
+
+        function send(choice) {
+            const mail = "shafiqullahanwari0@gmail.com";
+            const sub = "My Valentine Choice";
+            const body = `I said YES! ❤️ For my gift, I choose: ${choice}`;
+            window.location.href = `mailto:${mail}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+        }
+    </script>
+</body>
+</html>
